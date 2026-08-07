@@ -81,7 +81,10 @@ export default function BuscarScreen({ navigation }: any) {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 20 }}
           ListEmptyComponent={
-            <Text style={styles.emptyText}>Sin resultados para "{query}" 🔍</Text>
+            <View style={{ alignItems: "center", marginTop: 40, gap: 12 }}>
+              <Feather name="search" size={40} color={MUTED} />
+              <Text style={styles.emptyText}>Sin resultados para "{query}"</Text>
+            </View>
           }
           renderItem={({ item }) => {
             const tiempo = (item.tiempo_preparacion ?? 0) + (item.tiempo_coccion ?? 0);

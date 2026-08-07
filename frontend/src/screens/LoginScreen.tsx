@@ -1,7 +1,9 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Switch, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Switch, KeyboardAvoidingView, Platform, ScrollView, Alert } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import NeumorphicInput from "../components/NeumorphicInput";
 import NeumorphicButton from "../components/NeumorphicButton";
+import { useAuth } from "../context/AuthContext";
 
 const BG_COLOR = "#F0F3F8";
 
@@ -9,13 +11,39 @@ export default function LoginScreen({ navigation }: any) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [savePassword, setSavePassword] = useState(false);
+  const { login } = useAuth();
+
+  const handleLogin = () => {
+    if (email.trim() === "") {
+      Alert.alert(
+        "Cuenta no encontrada",
+        "No tienes una cuenta registrada con este correo o dejaste el campo vacío.",
+        [
+          { text: "Cancelar", style: "cancel" },
+          { text: "Registrarme", onPress: () => navigation.navigate("SignUpAuth") }
+        ]
+      );
+      return;
+    }
+    // Si escribió algo, simulamos un login exitoso
+    login();
+  };
 
   return (
     <KeyboardAvoidingView 
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      {/* Botón flotante de retroceso */}
+      <TouchableOpacity 
+        style={styles.backButton} 
+        onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate("Main")}
+      >
+        <Feather name="chevron-left" size={28} color="#FF6B6B" />
+      </TouchableOpacity>
+
       <ScrollView contentContainerStyle={styles.scroll}>
+
         <Text style={styles.title}>Login Account</Text>
 
         <NeumorphicInput
@@ -51,7 +79,7 @@ export default function LoginScreen({ navigation }: any) {
           <NeumorphicButton 
             title="Login to Account" 
             primary 
-            onPress={() => navigation.navigate("Categorias")} 
+            onPress={handleLogin} 
           />
         </View>
 
@@ -61,7 +89,7 @@ export default function LoginScreen({ navigation }: any) {
           <NeumorphicButton title="Continue with Google" onPress={() => {}} style={styles.googleBtn} />
         </View>
 
-        <TouchableOpacity onPress={() => navigation.navigate("SignUp")} style={styles.footerContainer}>
+        <TouchableOpacity onPress={() => navigation.navigate("SignUpAuth")} style={styles.footerContainer}>
           <Text style={styles.text}>
             Don't have an account? <Text style={styles.linkText}>Sign Up</Text>
           </Text>
@@ -78,8 +106,27 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    padding: 25,
+    paddingHorizontal: 25,
+    paddingBottom: 25,
+    paddingTop: 80, // Espacio para el botón de retroceso
     justifyContent: "center",
+  },
+  backButton: {
+    position: "absolute",
+    top: Platform.OS === "ios" ? 50 : 30,
+    left: 20,
+    zIndex: 10,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: BG_COLOR,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#C4D0E0",
+    shadowOffset: { width: 4, height: 4 },
+    shadowOpacity: 0.8,
+    shadowRadius: 5,
+    elevation: 4,
   },
   title: {
     fontSize: 28,

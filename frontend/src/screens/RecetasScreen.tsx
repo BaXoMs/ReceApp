@@ -4,6 +4,7 @@ import {
   TouchableOpacity, ActivityIndicator, Dimensions,
   ImageBackground, RefreshControl,
 } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import { api, RecetaResumen, Categoria } from "../api/client";
@@ -73,7 +74,7 @@ export default function RecetasScreen({ navigation }: any) {
               <TouchableOpacity
                 activeOpacity={0.85}
                 style={[styles.card, { width: cardW, height: cardH }]}
-                onPress={() => navigation.navigate("Recetas", { categoria: item })}
+                onPress={() => navigation.navigate("RecetasList", { categoria: item })}
               >
                 <ImageBackground
                   source={{ uri: imagenParaCategoria(item.nombre) }}
@@ -97,6 +98,11 @@ export default function RecetasScreen({ navigation }: any) {
           }}
         />
       )}
+
+      {/* FAB - Botón Flotante para agregar recetas desde el inicio */}
+      <TouchableOpacity style={styles.fab} activeOpacity={0.8} onPress={() => navigation.navigate("CrearReceta")}>
+        <Feather name="plus" size={32} color="#FFF" />
+      </TouchableOpacity>
     </View>
   );
 }
@@ -114,4 +120,11 @@ const styles = StyleSheet.create({
   cardCount: { color: "rgba(255,255,255,0.75)", fontSize: 11 },
   empty: { flex: 1, justifyContent: "center", alignItems: "center", padding: 40 },
   emptyText: { fontSize: 15, color: MUTED, textAlign: "center", lineHeight: 22 },
+  fab: {
+    position: "absolute", bottom: 20, right: 20,
+    width: 60, height: 60, borderRadius: 30, backgroundColor: ACCENT,
+    justifyContent: "center", alignItems: "center",
+    shadowColor: ACCENT, shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.4, shadowRadius: 8, elevation: 6,
+  }
 });

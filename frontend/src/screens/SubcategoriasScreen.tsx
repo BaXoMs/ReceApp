@@ -1,28 +1,46 @@
 import React from "react";
-import { View, Text, FlatList, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, Dimensions, ImageBackground } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { Categoria } from "../api/client";
+import { imagenParaCategoria } from "../api/foodImages";
+
+const BG = "#F0F3F8";
+const DARK = "#2D3748";
+const { width } = Dimensions.get("window");
+const cardW = (width - 56) / 2;
 
 export default function SubcategoriasScreen({ route, navigation }: any) {
-  const { categoria, subcategorias }: { categoria: Categoria; subcategorias: Categoria[] } =
-    route.params;
+  const { categoria, subcategorias }: { categoria: Categoria; subcategorias: Categoria[] } = route.params;
 
   return (
     <View style={styles.contenedor}>
+      <Text style={styles.title}>{categoria.nombre}</Text>
       <FlatList
         data={subcategorias}
         keyExtractor={(item) => String(item.id)}
+        numColumns={2}
+        contentContainerStyle={styles.grid}
+        showsVerticalScrollIndicator={false}
+        columnWrapperStyle={styles.row}
         renderItem={({ item }) => (
-          <View style={styles.topShadow}>
-            <View style={styles.bottomShadow}>
-              <TouchableOpacity
-                activeOpacity={0.7}
-                style={styles.tarjeta}
-                onPress={() => navigation.navigate("Recetas", { categoria: item })}
+          <TouchableOpacity
+            activeOpacity={0.85}
+            style={[styles.card, { width: cardW }]}
+            onPress={() => navigation.navigate("RecetasList", { categoria: item })}
+          >
+            <ImageBackground
+              source={{ uri: imagenParaCategoria(item.nombre) }}
+              style={styles.cardImgBg}
+              imageStyle={styles.cardImg}
+            >
+              <LinearGradient
+                colors={["transparent", "rgba(0,0,0,0.75)"]}
+                style={styles.cardGradient}
               >
-                <Text style={styles.tarjetaTexto}>{item.nombre}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+                <Text style={styles.cardNombre} numberOfLines={2}>{item.nombre}</Text>
+              </LinearGradient>
+            </ImageBackground>
+          </TouchableOpacity>
         )}
       />
     </View>
@@ -30,31 +48,20 @@ export default function SubcategoriasScreen({ route, navigation }: any) {
 }
 
 const styles = StyleSheet.create({
-  contenedor: { flex: 1, padding: 25, backgroundColor: "#F0F3F8" },
-  topShadow: {
-    shadowColor: '#FFFFFF',
-    shadowOffset: { width: -6, height: -6 },
-    shadowOpacity: 1,
-    shadowRadius: 8,
-    borderRadius: 15,
-    backgroundColor: "#F0F3F8",
-    elevation: 2,
-    marginBottom: 20,
+  contenedor: { flex: 1, backgroundColor: BG, paddingTop: 20 },
+  title: {
+    fontSize: 26, fontWeight: "900", color: DARK,
+    paddingHorizontal: 20, marginBottom: 20, letterSpacing: -0.5,
   },
-  bottomShadow: {
-    shadowColor: '#C4D0E0',
-    shadowOffset: { width: 6, height: 6 },
-    shadowOpacity: 0.8,
-    shadowRadius: 8,
-    borderRadius: 15,
-    backgroundColor: "#F0F3F8",
+  grid: { paddingHorizontal: 16, paddingBottom: 30 },
+  row: { justifyContent: "space-between", marginBottom: 14 },
+  card: {
+    borderRadius: 20, overflow: "hidden", height: cardW * 1.15,
+    shadowColor: "#C4D0E0", shadowOffset: { width: 6, height: 8 },
+    shadowOpacity: 0.5, shadowRadius: 12, elevation: 6,
   },
-  tarjeta: {
-    backgroundColor: "#F0F3F8",
-    padding: 25,
-    borderRadius: 15,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  tarjetaTexto: { fontSize: 20, fontWeight: "bold", color: "#FF6B6B" },
+  cardImgBg: { flex: 1 },
+  cardImg: { borderRadius: 20 },
+  cardGradient: { flex: 1, padding: 14, justifyContent: "flex-end" },
+  cardNombre: { color: "#FFF", fontSize: 15, fontWeight: "800", letterSpacing: -0.2 },
 });

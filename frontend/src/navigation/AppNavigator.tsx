@@ -4,12 +4,11 @@ import * as NavigationBar from "expo-navigation-bar";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-import LoginScreen from "../screens/LoginScreen";
-import SignUpScreen from "../screens/SignUpScreen";
 import TabNavigator from "./TabNavigator";
 import SubcategoriasScreen from "../screens/SubcategoriasScreen";
 import RecetasListScreen from "../screens/RecetasListScreen";
 import RecetaDetalleScreen from "../screens/RecetaDetalleScreen";
+import CrearRecetaScreen from "../screens/CrearRecetaScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -35,23 +34,15 @@ export default function AppNavigator() {
           component={TabNavigator}
           options={{ headerShown: false }}
         />
-        <Stack.Screen
-          name="Login"
-          component={LoginScreen}
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen
-          name="SignUp"
-          component={SignUpScreen}
-          options={{ title: "Register" }}
-        />
+
         <Stack.Screen
           name="Subcategorias"
           component={SubcategoriasScreen}
           options={{ title: "" }}
         />
-        <Stack.Screen name="Recetas" component={RecetasListScreen} />
+        <Stack.Screen name="RecetasList" component={RecetasListScreen} />
         <Stack.Screen name="RecetaDetalle" component={RecetaDetalleScreen} />
+        <Stack.Screen name="CrearReceta" component={CrearRecetaScreen} options={{ headerShown: false, presentation: "modal" }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

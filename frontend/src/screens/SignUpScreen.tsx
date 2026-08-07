@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Switch, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { Feather } from "@expo/vector-icons";
 import NeumorphicInput from "../components/NeumorphicInput";
 import NeumorphicButton from "../components/NeumorphicButton";
+import { useAuth } from "../context/AuthContext";
 
 const BG_COLOR = "#F0F3F8";
 
@@ -11,14 +13,25 @@ export default function SignUpScreen({ navigation }: any) {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [gender, setGender] = useState<"hombre" | "mujer" | null>(null);
   const [agreeTerms, setAgreeTerms] = useState(false);
+  const { login } = useAuth();
 
   return (
     <KeyboardAvoidingView 
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      {/* Botón flotante de retroceso */}
+      <TouchableOpacity 
+        style={styles.backButton} 
+        onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate("Main")}
+      >
+        <Feather name="chevron-left" size={28} color="#FF6B6B" />
+      </TouchableOpacity>
+
       <ScrollView contentContainerStyle={styles.scroll}>
+
         <Text style={styles.title}>Sign Up</Text>
 
         <NeumorphicInput
@@ -56,6 +69,27 @@ export default function SignUpScreen({ navigation }: any) {
           onChangeText={setConfirmPassword}
         />
 
+        <View style={styles.genderContainer}>
+          <Text style={styles.genderLabel}>Género</Text>
+          <View style={styles.genderRow}>
+            <TouchableOpacity 
+              style={[styles.genderBtn, gender === "hombre" && styles.genderActive]}
+              onPress={() => setGender("hombre")}
+            >
+              <Feather name="user" size={18} color={gender === "hombre" ? "#FFF" : "#A0AABF"} />
+              <Text style={[styles.genderText, gender === "hombre" && styles.genderTextActive]}>Hombre</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={[styles.genderBtn, gender === "mujer" && styles.genderActive]}
+              onPress={() => setGender("mujer")}
+            >
+              <Feather name="user" size={18} color={gender === "mujer" ? "#FFF" : "#A0AABF"} />
+              <Text style={[styles.genderText, gender === "mujer" && styles.genderTextActive]}>Mujer</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
         <View style={styles.checkboxContainer}>
           <Switch 
             value={agreeTerms} 
@@ -70,7 +104,7 @@ export default function SignUpScreen({ navigation }: any) {
           <NeumorphicButton 
             title="Create Account" 
             primary 
-            onPress={() => navigation.navigate("Categorias")} 
+            onPress={login} 
           />
         </View>
 
@@ -80,7 +114,7 @@ export default function SignUpScreen({ navigation }: any) {
           <NeumorphicButton title="Continue with Google" onPress={() => {}} style={styles.googleBtn} />
         </View>
 
-        <TouchableOpacity onPress={() => navigation.navigate("Login")} style={styles.footerContainer}>
+        <TouchableOpacity onPress={() => navigation.navigate("LoginAuth")} style={styles.footerContainer}>
           <Text style={styles.text}>
             Already have an account? <Text style={styles.linkText}>Login</Text>
           </Text>
@@ -97,8 +131,27 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    padding: 25,
+    paddingHorizontal: 25,
+    paddingBottom: 25,
+    paddingTop: 80, // Espacio para el botón de retroceso
     justifyContent: "center",
+  },
+  backButton: {
+    position: "absolute",
+    top: Platform.OS === "ios" ? 50 : 30,
+    left: 20,
+    zIndex: 10,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: BG_COLOR,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#C4D0E0",
+    shadowOffset: { width: 4, height: 4 },
+    shadowOpacity: 0.8,
+    shadowRadius: 5,
+    elevation: 4,
   },
   title: {
     fontSize: 28,
@@ -107,6 +160,50 @@ const styles = StyleSheet.create({
     marginBottom: 40,
     marginTop: 20,
     color: '#2D3748',
+  },
+  genderContainer: {
+    marginBottom: 20,
+  },
+  genderLabel: {
+    fontSize: 14,
+    color: "#4A5568",
+    fontWeight: "600",
+    marginLeft: 10,
+    marginBottom: 8,
+  },
+  genderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 15,
+  },
+  genderBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: BG_COLOR,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#D1D9E6",
+    gap: 8,
+  },
+  genderActive: {
+    backgroundColor: "#FF6B6B",
+    borderColor: "#FF6B6B",
+    shadowColor: "#FF6B6B",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+    elevation: 3,
+  },
+  genderText: {
+    fontSize: 14,
+    color: "#A0AABF",
+    fontWeight: "600",
+  },
+  genderTextActive: {
+    color: "#FFF",
   },
   checkboxContainer: {
     flexDirection: "row",

@@ -81,7 +81,10 @@ export default function HomeScreen({ navigation }: any) {
       <Text style={styles.subtitle}>¿Qué se te antoja preparar hoy?</Text>
 
       {/* ── Recetas Destacadas (carrusel con foto) ── */}
-      <Text style={styles.sectionTitle}>✨ Recetas Destacadas</Text>
+      <View style={styles.titleRow}>
+        <Feather name="star" size={20} color="#FF6B6B" />
+        <Text style={styles.sectionTitle}>Recetas Destacadas</Text>
+      </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.carouselRow}>
         {raiz.map((cat) => {
           const subs = categorias.filter((c) => c.categoria_padre_id === cat.id);
@@ -93,7 +96,7 @@ export default function HomeScreen({ navigation }: any) {
               onPress={() =>
                 subs.length > 0
                   ? navigation.navigate("Subcategorias", { categoria: cat, subcategorias: subs })
-                  : navigation.navigate("Recetas", { categoria: cat })
+                  : navigation.navigate("RecetasList", { categoria: cat })
               }
             >
               <ImageBackground
@@ -116,7 +119,10 @@ export default function HomeScreen({ navigation }: any) {
       {/* ── Nuevas Disponibles ── */}
       {recientes.length > 0 && (
         <>
-          <Text style={styles.sectionTitle}>🆕 Nuevas Disponibles</Text>
+          <View style={styles.titleRow}>
+            <Feather name="zap" size={20} color="#FF6B6B" />
+            <Text style={styles.sectionTitle}>Nuevas Disponibles</Text>
+          </View>
           <FlatList
             data={recientes}
             horizontal
@@ -134,7 +140,10 @@ export default function HomeScreen({ navigation }: any) {
       )}
 
       {/* ── Recetas Publicadas por la Comunidad (placeholder) ── */}
-      <Text style={styles.sectionTitle}>👩‍🍳 De la Comunidad</Text>
+      <View style={styles.titleRow}>
+        <Feather name="users" size={20} color="#FF6B6B" />
+        <Text style={styles.sectionTitle}>De la Comunidad</Text>
+      </View>
       <View style={styles.communityPlaceholder}>
         <Feather name="users" size={32} color={MUTED} />
         <Text style={styles.communityText}>
@@ -154,7 +163,8 @@ const styles = StyleSheet.create({
   greeting: { fontSize: 30, fontWeight: "900", color: DARK, letterSpacing: -0.5 },
   subtitle: { fontSize: 16, color: MUTED, marginBottom: 28, marginTop: 4 },
 
-  sectionTitle: { fontSize: 20, fontWeight: "800", color: DARK, marginBottom: 16, letterSpacing: -0.3 },
+  titleRow: { flexDirection: "row", alignItems: "center", marginBottom: 16, gap: 8 },
+  sectionTitle: { fontSize: 20, fontWeight: "800", color: DARK, letterSpacing: -0.3 },
 
   // Carrusel
   carouselRow: { marginBottom: 32 },

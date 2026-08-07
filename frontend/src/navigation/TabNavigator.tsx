@@ -7,6 +7,7 @@ import HomeScreen from "../screens/HomeScreen";
 import RecetasScreen from "../screens/RecetasScreen";
 import BuscarScreen from "../screens/BuscarScreen";
 import FavoritosScreen from "../screens/FavoritosScreen";
+import ProfileStack from "./ProfileStack";
 
 const Tab = createBottomTabNavigator();
 const BG = "#F0F3F8";
@@ -59,14 +60,8 @@ export default function TabNavigator() {
       />
       <Tab.Screen
         name="Perfil"
-        children={() => <View style={{ flex: 1, backgroundColor: BG }} />}
+        component={ProfileStack}
         options={{ tabBarIcon: ({ color, size }) => <Feather name="user" size={size} color={color} /> }}
-        listeners={({ navigation }) => ({
-          tabPress: (e) => {
-            e.preventDefault();
-            navigation.navigate("Login");
-          },
-        })}
       />
     </Tab.Navigator>
   );
