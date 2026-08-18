@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, Dimensions, ImageBackground } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Categoria } from "../api/client";
-import { imagenParaCategoria } from "../api/foodImages";
+import { getSourceParaCategoria } from "../api/foodImages";
 
 const BG = "#F0F3F8";
 const DARK = "#2D3748";
@@ -29,7 +29,7 @@ export default function SubcategoriasScreen({ route, navigation }: any) {
             onPress={() => navigation.navigate("RecetasList", { categoria: item })}
           >
             <ImageBackground
-              source={{ uri: imagenParaCategoria(item.nombre) }}
+              source={getSourceParaCategoria(item.nombre)}
               style={styles.cardImgBg}
               imageStyle={styles.cardImg}
             >
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   grid: { paddingHorizontal: 16, paddingBottom: 30 },
   row: { justifyContent: "space-between", marginBottom: 14 },
   card: {
-    borderRadius: 20, overflow: "hidden", height: cardW * 1.15,
+    borderRadius: 20, overflow: "hidden", height: cardW * 1.15, backgroundColor: "#FFF",
     shadowColor: "#C4D0E0", shadowOffset: { width: 6, height: 8 },
     shadowOpacity: 0.5, shadowRadius: 12, elevation: 6,
   },

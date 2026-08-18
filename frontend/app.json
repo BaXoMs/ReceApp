@@ -3,7 +3,7 @@
     "name": "RecetApp",
     "slug": "recetapp",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "userInterfaceStyle": "automatic",
     "splash": {
       "backgroundColor": "#E8F5E9"

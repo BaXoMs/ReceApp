@@ -5,7 +5,7 @@ import {
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { api, RecetaResumen } from "../api/client";
-import { imagenParaReceta } from "../api/foodImages";
+import { getSourceParaReceta, getSourceParaCategoria } from "../api/foodImages";
 import { FOOD_IMAGES } from "../api/foodImages";
 
 const BG = "#F0F3F8";
@@ -95,7 +95,7 @@ export default function BuscarScreen({ navigation }: any) {
                 onPress={() => navigation.navigate("RecetaDetalle", { recetaId: item.id })}
               >
                 <Image
-                  source={{ uri: imagenParaReceta(item.nombre) }}
+                  source={getSourceParaReceta(item)}
                   style={styles.resultImg}
                   resizeMode="cover"
                 />
@@ -123,7 +123,7 @@ export default function BuscarScreen({ navigation }: any) {
                 style={styles.popularCard}
                 onPress={() => buscar(item.label)}
               >
-                <Image source={{ uri: item.img }} style={styles.popularImg} resizeMode="cover" />
+                <Image source={getSourceParaCategoria(item.label)} style={styles.popularImg} resizeMode="cover" />
                 <Text style={styles.popularLabel}>{item.label}</Text>
               </TouchableOpacity>
             ))}
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 14,
   },
   popularCard: {
-    width: "28%", margin: "2.33%", borderRadius: 14, overflow: "hidden",
+    width: "28%", margin: "2.33%", borderRadius: 14, overflow: "hidden", backgroundColor: "#FFF",
     shadowColor: "#C4D0E0", shadowOffset: { width: 4, height: 4 },
     shadowOpacity: 0.5, shadowRadius: 6, elevation: 3,
   },

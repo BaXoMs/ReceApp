@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Dimensions, FlatList } from "react-native";
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Dimensions, FlatList, Modal, TouchableWithoutFeedback } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useNavigation } from "@react-navigation/native";
@@ -13,12 +13,21 @@ const { width } = Dimensions.get("window");
 const cardW = (width - 50) / 2;
 
 // Mock data (ahora vacío porque empezamos a poblar de cero)
-const misRecetas: any[] = [];
 
 export default function ProfileScreen() {
   const [activeTab, setActiveTab] = useState<"mis" | "guardadas">("mis");
+  const [misRecetas, setMisRecetas] = useState<any[]>([]);
+  const [menuVisible, setMenuVisible] = useState(false);
   const navigation = useNavigation<any>();
-  const { logout } = useAuth();
+  const { logout, usuario } = useAuth();
+
+  React.useEffect(() => {
+    if (usuario) {
+      import("../api/client").then(({ api }) => {
+        api.getRecetas({ autorId: usuario.id }).then(setMisRecetas).catch(console.log);
+      });
+    }
+  }, [usuario]);
 
   return (
     <View style={styles.container}>
@@ -32,21 +41,23 @@ export default function ProfileScreen() {
           
           <View style={styles.avatarContainer}>
             <Image 
-              source={{ uri: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=200&q=80" }} 
+              source={
+                usuario?.avatar_url 
+                  ? { uri: usuario.avatar_url } 
+                  : (usuario?.genero?.toLowerCase() === 'mujer' 
+                      ? require('../../assets/avatar_mujer.png') 
+                      : require('../../assets/avatar_hombre.png'))
+              } 
               style={styles.avatar} 
             />
           </View>
           
-          <Text style={styles.name}>Juan Pérez</Text>
-          <Text style={styles.bio}>
-            👨‍💻 Ingeniero en ciencias de la computación.{"\n"}
-            🍰 Apasionado por el código y hornear los fines de semana.
-          </Text>
+          <Text style={styles.name}>{usuario?.nombre || "Usuario"}</Text>
           
           {/* Estadísticas */}
           <View style={styles.statsRow}>
             <View style={styles.statCol}>
-              <Text style={styles.statNum}>0</Text>
+              <Text style={styles.statNum}>{misRecetas.length}</Text>
               <Text style={styles.statLabel}>Recetas</Text>
             </View>
             <View style={styles.statDivider} />
@@ -77,16 +88,21 @@ export default function ProfileScreen() {
         <View style={styles.grid}>
           {activeTab === "mis" ? (
             misRecetas.map((item) => (
-              <TouchableOpacity key={item.id} style={styles.recipeCard} activeOpacity={0.8}>
-                <Image source={{ uri: item.foto }} style={styles.recipeImg} />
+              <TouchableOpacity 
+                key={item.id} 
+                style={styles.recipeCard} 
+                activeOpacity={0.8}
+                onPress={() => navigation.navigate("RecetaDetalle", { recetaId: item.id })}
+              >
+                <Image source={{ uri: item.foto_url || "https://images.unsplash.com/photo-1495521821757-a1efae4f4f17?w=600&q=80" }} style={styles.recipeImg} />
                 <View style={styles.recipeInfo}>
                   <Text style={styles.recipeName} numberOfLines={2}>{item.nombre}</Text>
                   <View style={styles.recipeMetaRow}>
                     <Feather name="clock" size={12} color={MUTED} />
-                    <Text style={styles.recipeMeta}>{item.tiempo}m</Text>
+                    <Text style={styles.recipeMeta}>{item.tiempo_preparacion || 0}m</Text>
                     <View style={styles.metaDot} />
                     <Feather name="bar-chart-2" size={12} color={MUTED} />
-                    <Text style={styles.recipeMeta}>{item.dif}</Text>
+                    <Text style={styles.recipeMeta}>{item.dificultad || "Fácil"}</Text>
                   </View>
                 </View>
               </TouchableOpacity>
@@ -98,9 +114,67 @@ export default function ProfileScreen() {
       </ScrollView>
 
       {/* FAB - Botón Flotante */}
-      <TouchableOpacity style={styles.fab} activeOpacity={0.8} onPress={() => navigation.navigate("CrearReceta")}>
+      <TouchableOpacity style={styles.fab} activeOpacity={0.8} onPress={() => setMenuVisible(true)}>
         <Feather name="plus" size={32} color="#FFF" />
       </TouchableOpacity>
+
+      {/* Menú de opciones de creación */}
+      <Modal visible={menuVisible} transparent animationType="fade">
+        <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={styles.menuContainer}>
+                <Text style={styles.menuTitle}>¿Cómo querés agregar la receta?</Text>
+                
+                <TouchableOpacity 
+                  style={styles.menuOption} 
+                  onPress={() => { setMenuVisible(false); navigation.navigate("CrearReceta"); }}
+                >
+                  <View style={[styles.menuIcon, { backgroundColor: "rgba(45, 55, 72, 0.1)" }]}>
+                    <Feather name="edit-3" size={20} color={DARK} />
+                  </View>
+                  <View>
+                    <Text style={styles.menuOptionTitle}>Escribir manualmente</Text>
+                    <Text style={styles.menuOptionSub}>Llenar el formulario paso a paso</Text>
+                  </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={styles.menuOption} 
+                  onPress={() => { 
+                    setMenuVisible(false);
+                    alert("Próximamente: Escanear con cámara"); 
+                  }}
+                >
+                  <View style={[styles.menuIcon, { backgroundColor: "rgba(255, 107, 107, 0.1)" }]}>
+                    <Feather name="camera" size={20} color={ACCENT} />
+                  </View>
+                  <View>
+                    <Text style={styles.menuOptionTitle}>Escanear fotografía</Text>
+                    <Text style={styles.menuOptionSub}>Extraer de un libro o menú (IA)</Text>
+                  </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={styles.menuOption} 
+                  onPress={() => { 
+                    setMenuVisible(false);
+                    navigation.navigate("ImportarTexto"); 
+                  }}
+                >
+                  <View style={[styles.menuIcon, { backgroundColor: "rgba(160, 170, 191, 0.2)" }]}>
+                    <Feather name="align-left" size={20} color={DARK} />
+                  </View>
+                  <View>
+                    <Text style={styles.menuOptionTitle}>Pegar texto plano</Text>
+                    <Text style={styles.menuOptionSub}>Procesar texto sin formato (IA)</Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </View>
   );
 }
@@ -119,8 +193,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.8, shadowRadius: 10, elevation: 6, marginBottom: 16
   },
   avatar: { width: 92, height: 92, borderRadius: 46 },
-  name: { fontSize: 24, fontWeight: "900", color: DARK, marginBottom: 8, letterSpacing: -0.5 },
-  bio: { fontSize: 14, color: MUTED, textAlign: "center", lineHeight: 22, paddingHorizontal: 15, marginBottom: 25 },
+  name: { fontSize: 24, fontWeight: "900", color: DARK, marginBottom: 25, letterSpacing: -0.5 },
   
   // Stats
   statsRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", width: "100%", paddingHorizontal: 20 },
@@ -161,5 +234,19 @@ const styles = StyleSheet.create({
     justifyContent: "center", alignItems: "center",
     shadowColor: ACCENT, shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.4, shadowRadius: 8, elevation: 6,
-  }
+  },
+  
+  // Modal de opciones
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
+  menuContainer: {
+    backgroundColor: BG, borderTopLeftRadius: 30, borderTopRightRadius: 30,
+    padding: 24, paddingBottom: 40,
+    shadowColor: "#000", shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.1, shadowRadius: 10, elevation: 10,
+  },
+  menuTitle: { fontSize: 18, fontWeight: "800", color: DARK, marginBottom: 20, textAlign: "center" },
+  menuOption: { flexDirection: "row", alignItems: "center", paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: "rgba(209,217,230,0.5)" },
+  menuIcon: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center", marginRight: 16 },
+  menuOptionTitle: { fontSize: 16, fontWeight: "700", color: DARK, marginBottom: 2 },
+  menuOptionSub: { fontSize: 13, color: MUTED },
 });

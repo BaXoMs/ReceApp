@@ -3,23 +3,32 @@ services:
     image: postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_USER: recetapp
-      POSTGRES_PASSWORD: recetapp
-      POSTGRES_DB: recetapp
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - recetapp_pgdata:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+    # ✅ SEGURIDAD (Capa 4): Sin ports → Postgres NUNCA expuesto públicamente.
+    # Solo el servicio 'backend' puede alcanzarlo por la red interna de Docker.
+    # Si necesitás conectarte localmente en dev: usa `docker compose exec db psql ...`
+    networks:
+      - recetapp_internal
 
   backend:
     build: .
     restart: unless-stopped
     depends_on:
       - db
-    environment:
-      DATABASE_URL: postgresql://recetapp:recetapp@db:5432/recetapp
+    env_file:
+      - .env.production   # Capa 5: secrets fuera del código
+    networks:
+      - recetapp_internal
     ports:
-      - "8000:8000"
+      - "8000:8000"       # Solo este puerto sale, y en prod pasa por Traefik/HTTPS
+
+networks:
+  recetapp_internal:
+    driver: bridge        # Red interna — DB no accesible desde fuera
 
 volumes:
   recetapp_pgdata:

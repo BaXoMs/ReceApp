@@ -8,7 +8,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import { api, RecetaResumen, Categoria } from "../api/client";
-import { imagenParaCategoria, imagenParaReceta } from "../api/foodImages";
+import { getSourceParaCategoria, getSourceParaReceta } from "../api/foodImages";
 
 const BG = "#F0F3F8";
 const ACCENT = "#FF6B6B";
@@ -21,7 +21,7 @@ function RecetaMiniCard({ receta, onPress }: { receta: RecetaResumen; onPress: (
   return (
     <TouchableOpacity activeOpacity={0.85} style={styles.miniCard} onPress={onPress}>
       <View style={styles.miniCardShadow}>
-        <Image source={{ uri: imagenParaReceta(receta.nombre) }} style={styles.miniCardImg} resizeMode="cover" />
+        <Image source={getSourceParaReceta(receta)} style={styles.miniCardImg} resizeMode="cover" />
         <TouchableOpacity style={styles.heartBadge}>
           <Feather name="heart" size={14} color={ACCENT} />
         </TouchableOpacity>
@@ -100,7 +100,7 @@ export default function HomeScreen({ navigation }: any) {
               }
             >
               <ImageBackground
-                source={{ uri: imagenParaCategoria(cat.nombre) }}
+                source={getSourceParaCategoria(cat.nombre)}
                 style={styles.featuredBg}
                 imageStyle={styles.featuredBgImg}
               >

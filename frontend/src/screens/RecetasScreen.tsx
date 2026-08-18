@@ -2,13 +2,13 @@ import React, { useState, useCallback } from "react";
 import {
   View, Text, StyleSheet, FlatList,
   TouchableOpacity, ActivityIndicator, Dimensions,
-  ImageBackground, RefreshControl,
+  ImageBackground, RefreshControl, Modal, TouchableWithoutFeedback
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import { api, RecetaResumen, Categoria } from "../api/client";
-import { imagenParaCategoria } from "../api/foodImages";
+import { getSourceParaCategoria } from "../api/foodImages";
 
 const BG = "#F0F3F8";
 const ACCENT = "#FF6B6B";
@@ -21,6 +21,7 @@ export default function RecetasScreen({ navigation }: any) {
   const [recetas, setRecetas] = useState<RecetaResumen[]>([]);
   const [cargando, setCargando] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
 
   // ✅ Bug fix: useFocusEffect en lugar de useEffect
   const cargarDatos = useCallback(() => {
@@ -77,7 +78,7 @@ export default function RecetasScreen({ navigation }: any) {
                 onPress={() => navigation.navigate("RecetasList", { categoria: item })}
               >
                 <ImageBackground
-                  source={{ uri: imagenParaCategoria(item.nombre) }}
+                  source={getSourceParaCategoria(item.nombre)}
                   style={StyleSheet.absoluteFillObject}
                   imageStyle={styles.cardImg}
                 >
@@ -100,9 +101,68 @@ export default function RecetasScreen({ navigation }: any) {
       )}
 
       {/* FAB - Botón Flotante para agregar recetas desde el inicio */}
-      <TouchableOpacity style={styles.fab} activeOpacity={0.8} onPress={() => navigation.navigate("CrearReceta")}>
+      <TouchableOpacity style={styles.fab} activeOpacity={0.8} onPress={() => setMenuVisible(true)}>
         <Feather name="plus" size={32} color="#FFF" />
       </TouchableOpacity>
+
+      {/* Menú de opciones de creación */}
+      <Modal visible={menuVisible} transparent animationType="fade">
+        <TouchableWithoutFeedback onPress={() => setMenuVisible(false)}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={styles.menuContainer}>
+                <Text style={styles.menuTitle}>¿Cómo querés agregar la receta?</Text>
+                
+                <TouchableOpacity 
+                  style={styles.menuOption} 
+                  onPress={() => { setMenuVisible(false); navigation.navigate("CrearReceta"); }}
+                >
+                  <View style={[styles.menuIcon, { backgroundColor: "rgba(45, 55, 72, 0.1)" }]}>
+                    <Feather name="edit-3" size={20} color={DARK} />
+                  </View>
+                  <View>
+                    <Text style={styles.menuOptionTitle}>Escribir manualmente</Text>
+                    <Text style={styles.menuOptionSub}>Llenar el formulario paso a paso</Text>
+                  </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={styles.menuOption} 
+                  onPress={() => { 
+                    setMenuVisible(false);
+                    // TODO: Navegar a pantalla de escaneo
+                    alert("Próximamente: Escanear con cámara"); 
+                  }}
+                >
+                  <View style={[styles.menuIcon, { backgroundColor: "rgba(255, 107, 107, 0.1)" }]}>
+                    <Feather name="camera" size={20} color={ACCENT} />
+                  </View>
+                  <View>
+                    <Text style={styles.menuOptionTitle}>Escanear fotografía</Text>
+                    <Text style={styles.menuOptionSub}>Extraer de un libro o menú (IA)</Text>
+                  </View>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={styles.menuOption} 
+                  onPress={() => { 
+                    setMenuVisible(false);
+                    navigation.navigate("ImportarTexto"); 
+                  }}
+                >
+                  <View style={[styles.menuIcon, { backgroundColor: "rgba(160, 170, 191, 0.2)" }]}>
+                    <Feather name="align-left" size={20} color={DARK} />
+                  </View>
+                  <View>
+                    <Text style={styles.menuOptionTitle}>Pegar texto plano</Text>
+                    <Text style={styles.menuOptionSub}>Procesar texto sin formato (IA)</Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </View>
   );
 }
@@ -112,7 +172,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 26, fontWeight: "900", color: DARK, paddingHorizontal: 20, marginBottom: 20, letterSpacing: -0.5 },
   grid: { paddingHorizontal: 16, paddingBottom: 30 },
   row: { justifyContent: "space-between", marginBottom: 14 },
-  card: { borderRadius: 20, overflow: "hidden", shadowColor: "#C4D0E0", shadowOffset: { width: 6, height: 8 }, shadowOpacity: 0.5, shadowRadius: 12, elevation: 6 },
+  card: { borderRadius: 20, overflow: "hidden", backgroundColor: "#FFF", shadowColor: "#C4D0E0", shadowOffset: { width: 6, height: 8 }, shadowOpacity: 0.5, shadowRadius: 12, elevation: 6 },
   cardImg: { borderRadius: 20 },
   cardGradient: { flex: 1, padding: 14, justifyContent: "flex-end" },
   cardFooter: { gap: 3 },
@@ -126,5 +186,19 @@ const styles = StyleSheet.create({
     justifyContent: "center", alignItems: "center",
     shadowColor: ACCENT, shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.4, shadowRadius: 8, elevation: 6,
-  }
+  },
+  
+  // Modal de opciones
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" },
+  menuContainer: {
+    backgroundColor: BG, borderTopLeftRadius: 30, borderTopRightRadius: 30,
+    padding: 24, paddingBottom: 40,
+    shadowColor: "#000", shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.1, shadowRadius: 10, elevation: 10,
+  },
+  menuTitle: { fontSize: 18, fontWeight: "800", color: DARK, marginBottom: 20, textAlign: "center" },
+  menuOption: { flexDirection: "row", alignItems: "center", paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: "rgba(209,217,230,0.5)" },
+  menuIcon: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center", marginRight: 16 },
+  menuOptionTitle: { fontSize: 16, fontWeight: "700", color: DARK, marginBottom: 2 },
+  menuOptionSub: { fontSize: 13, color: MUTED },
 });

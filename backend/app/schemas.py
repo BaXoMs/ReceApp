@@ -1,5 +1,51 @@
 from typing import Optional
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
+import re
+
+
+# ---------- Usuarios ----------
+class UsuarioBase(BaseModel):
+    email: EmailStr
+    nombre: str
+    genero: Optional[str] = None
+    bio: Optional[str] = None
+
+
+class UsuarioCreate(UsuarioBase):
+    password: str
+
+    @field_validator("password")
+    @classmethod
+    def password_strength(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError("La contraseña debe tener al menos 8 caracteres.")
+        return v
+
+
+class UsuarioOut(UsuarioBase):
+    """Datos del usuario que SÍ se exponen en la API. Nunca el hash."""
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    is_active: bool
+    avatar_url: Optional[str] = None
+
+
+# ---------- Auth ----------
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class TokenResponse(BaseModel):
+    """Respuesta del endpoint de login/refresh."""
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    usuario: UsuarioOut
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
 
 
 # ---------- Categorías ----------
@@ -71,6 +117,7 @@ class RecetaCreate(RecetaBase):
 class Receta(RecetaBase):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    autor_id: Optional[int] = None
     ingredientes: list[Ingrediente] = []
     pasos: list[Paso] = []
 
@@ -83,6 +130,9 @@ class RecetaResumen(BaseModel):
     categoria_id: int
     porciones_base: int
     foto_url: Optional[str] = None
+    tiempo_preparacion: Optional[int] = None
+    tiempo_coccion: Optional[int] = None
+    dificultad: Optional[str] = None
 
 
 # ---------- Escalado ----------

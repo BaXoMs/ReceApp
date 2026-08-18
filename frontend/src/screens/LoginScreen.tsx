@@ -13,11 +13,11 @@ export default function LoginScreen({ navigation }: any) {
   const [savePassword, setSavePassword] = useState(false);
   const { login } = useAuth();
 
-  const handleLogin = () => {
-    if (email.trim() === "") {
+  const handleLogin = async () => {
+    if (email.trim() === "" || password.trim() === "") {
       Alert.alert(
-        "Cuenta no encontrada",
-        "No tienes una cuenta registrada con este correo o dejaste el campo vacío.",
+        "Campos requeridos",
+        "Por favor ingresa tu correo y contraseña.",
         [
           { text: "Cancelar", style: "cancel" },
           { text: "Registrarme", onPress: () => navigation.navigate("SignUpAuth") }
@@ -25,8 +25,12 @@ export default function LoginScreen({ navigation }: any) {
       );
       return;
     }
-    // Si escribió algo, simulamos un login exitoso
-    login();
+    
+    try {
+      await login(email, password);
+    } catch (err: any) {
+      Alert.alert("Error de inicio de sesión", err.message);
+    }
   };
 
   return (

@@ -1,13 +1,11 @@
 """
 Configuración de la base de datos.
 
-Por default usa SQLite (recetapp.db) para poder correr el backend
-sin depender de Docker mientras se desarrolla localmente.
+Desarrollo local → SQLite (sin variables de entorno).
+Producción       → Postgres via DATABASE_URL inyectada por Coolify.
 
-Para usar Postgres (recomendado para docker-compose / EasyPanel),
-seteá la variable de entorno DATABASE_URL, por ejemplo:
-
-    DATABASE_URL=postgresql://recetapp:recetapp@localhost:5432/recetapp
+Para Postgres con TLS:
+  DATABASE_URL=postgresql://user:pass@host:5432/db?sslmode=require
 """
 import os
 from sqlalchemy import create_engine
@@ -15,8 +13,10 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./recetapp.db")
 
+# SQLite necesita check_same_thread=False (no aplica a Postgres)
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
+# Para Postgres en producción agrega: connect_args={"sslmode": "require"}
 engine = create_engine(DATABASE_URL, connect_args=connect_args)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -24,7 +24,7 @@ Base = declarative_base()
 
 
 def get_db():
-    """Dependency de FastAPI: entrega una sesión de DB y la cierra al final."""
+    """Dependency de FastAPI: entrega sesión de DB y la cierra al final."""
     db = SessionLocal()
     try:
         yield db

@@ -2,12 +2,13 @@ import React, { useEffect, useState } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity,
   StyleSheet, ActivityIndicator, ImageBackground,
-  Dimensions,
+  Dimensions, Platform,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { api, Receta, IngredienteEscalado, Paso } from "../api/client";
-import { imagenParaReceta } from "../api/foodImages";
+import { getSourceParaReceta } from "../api/foodImages";
+import { useAuth } from "../context/AuthContext";
 
 const BG = "#F0F3F8";
 const ACCENT = "#FF6B6B";
@@ -21,6 +22,7 @@ export default function RecetaDetalleScreen({ route, navigation }: any) {
   const [porciones, setPorciones] = useState<number>(4);
   const [ingredientesEscalados, setIngredientesEscalados] = useState<IngredienteEscalado[] | null>(null);
   const [cargando, setCargando] = useState(true);
+  const { usuario } = useAuth();
 
   // Estados para checklists interactivos
   const [ingChecked, setIngChecked] = useState<{ [key: number]: boolean }>({});
@@ -31,12 +33,15 @@ export default function RecetaDetalleScreen({ route, navigation }: any) {
       .then((r) => {
         setReceta(r);
         setPorciones(r.porciones_base);
-        // El título lo podemos ocultar si usamos la imagen hero
-        navigation.setOptions({ title: "", headerTransparent: true, headerTintColor: "#FFF" });
+        navigation.setOptions({ 
+          title: "", 
+          headerTransparent: true, 
+          headerTintColor: "#FFF",
+        });
       })
       .catch((err) => console.error("Error fetching receta:", err))
       .finally(() => setCargando(false));
-  }, [recetaId]);
+  }, [recetaId, usuario]);
 
   useEffect(() => {
     if (!receta) return;
@@ -63,13 +68,14 @@ export default function RecetaDetalleScreen({ route, navigation }: any) {
       <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
         {/* ── HERO IMAGE ── */}
         <ImageBackground
-          source={{ uri: imagenParaReceta(receta.nombre) }}
+          source={getSourceParaReceta(receta)}
           style={styles.heroImg}
         >
           <LinearGradient
             colors={["rgba(0,0,0,0.5)", "transparent", "rgba(240,243,248,1)"]}
             style={styles.heroGradient}
           />
+          
         </ImageBackground>
 
         <View style={styles.content}>
@@ -172,6 +178,17 @@ export default function RecetaDetalleScreen({ route, navigation }: any) {
           <View style={{ height: 40 }} />
         </View>
       </ScrollView>
+
+      {/* Botón Flotante de Edición */}
+      {usuario?.id === receta.autor_id && (
+        <TouchableOpacity 
+          style={styles.editHeroBtn}
+          activeOpacity={0.8}
+          onPress={() => navigation.navigate("CrearReceta", { recetaAEditar: receta })}
+        >
+          <Feather name="edit-2" size={22} color="#FFF" />
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
@@ -183,6 +200,12 @@ const styles = StyleSheet.create({
   // Hero Image
   heroImg: { width: "100%", height: 320 },
   heroGradient: { flex: 1, justifyContent: "flex-end" },
+  editHeroBtn: {
+    position: "absolute", top: Platform.OS === "ios" ? 50 : 30, right: 20,
+    backgroundColor: "rgba(0,0,0,0.5)", width: 44, height: 44, borderRadius: 22,
+    justifyContent: "center", alignItems: "center", zIndex: 10,
+    shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.4, shadowRadius: 4, elevation: 5,
+  },
   
   content: { paddingHorizontal: 20, marginTop: -20 },
   

@@ -73,11 +73,12 @@ export const api = {
   getCategorias: (): Promise<Categoria[]> =>
     fetch(`${BASE_URL}/categorias/`).then((r) => handle(r)),
 
-  getRecetas: (categoriaId?: number): Promise<RecetaResumen[]> => {
-    const url =
-      categoriaId != null
-        ? `${BASE_URL}/recetas/?categoria_id=${categoriaId}`
-        : `${BASE_URL}/recetas/`;
+  getRecetas: (params?: { categoriaId?: number; autorId?: number }): Promise<RecetaResumen[]> => {
+    const query = new URLSearchParams();
+    if (params?.categoriaId) query.append("categoria_id", params.categoriaId.toString());
+    if (params?.autorId) query.append("autor_id", params.autorId.toString());
+    const qs = query.toString();
+    const url = qs ? `${BASE_URL}/recetas/?${qs}` : `${BASE_URL}/recetas/`;
     return fetch(url).then((r) => handle(r));
   },
 
@@ -89,5 +90,12 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ porciones_deseadas: porcionesDeseadas }),
+    }).then((r) => handle(r)),
+
+  crearReceta: (data: any): Promise<Receta> =>
+    fetch(`${BASE_URL}/recetas/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
     }).then((r) => handle(r)),
 };

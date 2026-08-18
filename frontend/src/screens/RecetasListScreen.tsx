@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Image } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { api, RecetaResumen, Categoria } from "../api/client";
-import { imagenParaReceta } from "../api/foodImages";
+import { getSourceParaReceta } from "../api/foodImages";
 
 export default function RecetasListScreen({ route, navigation }: any) {
   const { categoria }: { categoria: Categoria } = route.params;
@@ -12,7 +12,7 @@ export default function RecetasListScreen({ route, navigation }: any) {
   useEffect(() => {
     navigation.setOptions({ title: categoria.nombre });
     api
-      .getRecetas(categoria.id)
+      .getRecetas({ categoriaId: categoria.id })
       .then(setRecetas)
       .finally(() => setCargando(false));
   }, [categoria]);
@@ -42,7 +42,7 @@ export default function RecetasListScreen({ route, navigation }: any) {
                 onPress={() => navigation.navigate("RecetaDetalle", { recetaId: item.id })}
               >
                 <Image
-                  source={{ uri: imagenParaReceta(item.nombre) }}
+                  source={getSourceParaReceta(item)}
                   style={styles.tarjetaImg}
                   resizeMode="cover"
                 />

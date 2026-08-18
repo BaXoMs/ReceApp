@@ -5,30 +5,43 @@ import NeumorphicInput from "../components/NeumorphicInput";
 import NeumorphicButton from "../components/NeumorphicButton";
 import { api, Categoria } from "../api/client";
 import { useNavigation } from "@react-navigation/native";
+import { useAuth, authFetch } from "../context/AuthContext";
 
 const BG = "#F0F3F8";
 const ACCENT = "#FF6B6B";
 const DARK = "#2D3748";
 const MUTED = "#A0AABF";
 
-export default function CrearRecetaScreen() {
+export default function CrearRecetaScreen({ route }: any) {
   const navigation = useNavigation();
+  const recetaAEditar = route.params?.recetaAEditar;
+  const recetaImportada = route.params?.recetaImportada;
+  const recetaBase = recetaAEditar || recetaImportada;
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   
   // Receta Base
-  const [nombre, setNombre] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [porciones, setPorciones] = useState("4");
-  const [tiempoPrep, setTiempoPrep] = useState("");
-  const [tiempoCoccion, setTiempoCoccion] = useState("");
-  const [dificultad, setDificultad] = useState<"Fácil" | "Media" | "Difícil">("Fácil");
-  const [categoriaId, setCategoriaId] = useState<number | null>(null);
+  const [nombre, setNombre] = useState(recetaBase?.nombre || "");
+  const [descripcion, setDescripcion] = useState(recetaBase?.descripcion || "");
+  const [porciones, setPorciones] = useState(recetaBase ? String(recetaBase.porciones_base) : "4");
+  const [tiempoPrep, setTiempoPrep] = useState(recetaBase?.tiempo_preparacion ? String(recetaBase.tiempo_preparacion) : "");
+  const [tiempoCoccion, setTiempoCoccion] = useState(recetaBase?.tiempo_coccion ? String(recetaBase.tiempo_coccion) : "");
+  const [dificultad, setDificultad] = useState<"Fácil" | "Media" | "Difícil">(recetaBase?.dificultad || "Fácil");
+  const [categoriaId, setCategoriaId] = useState<number | null>(recetaBase?.categoria_id || null);
+  const [fotoUrl, setFotoUrl] = useState(recetaBase?.foto_url || "");
 
   // Ingredientes
-  const [ingredientes, setIngredientes] = useState([{ nombre: "", cantidad: "", unidad: "" }]);
+  const [ingredientes, setIngredientes] = useState(
+    recetaBase?.ingredientes?.length > 0 
+      ? recetaBase.ingredientes.map((i: any) => ({ nombre: i.nombre, cantidad: String(i.cantidad_base), unidad: i.unidad || "" }))
+      : [{ nombre: "", cantidad: "", unidad: "" }]
+  );
 
   // Pasos
-  const [pasos, setPasos] = useState([{ texto: "", tiempo: "" }]);
+  const [pasos, setPasos] = useState(
+    recetaBase?.pasos?.length > 0
+      ? recetaBase.pasos.map((p: any) => ({ texto: p.texto, tiempo: p.tiempo_estimado ? String(p.tiempo_estimado) : "" }))
+      : [{ texto: "", tiempo: "" }]
+  );
 
   useEffect(() => {
     api.getCategorias().then(cats => {
@@ -68,12 +81,50 @@ export default function CrearRecetaScreen() {
       return;
     }
     
-    // Aquí iría el POST a la API (api.crearReceta)
-    // api.crearReceta({...})
+    const payload = {
+      nombre,
+      descripcion,
+      porciones_base: parseInt(porciones) || 4,
+      tiempo_preparacion: parseInt(tiempoPrep) || null,
+      tiempo_coccion: parseInt(tiempoCoccion) || null,
+      dificultad,
+      categoria_id: categoriaId,
+      foto_url: fotoUrl || null,
+      ingredientes: ingredientes.filter(i => i.nombre).map(i => ({
+        nombre: i.nombre,
+        cantidad_base: parseFloat(i.cantidad) || 0,
+        unidad: i.unidad || null
+      })),
+      pasos: pasos.filter(p => p.texto).map((p, i) => ({
+        orden: i + 1,
+        texto: p.texto,
+        tiempo_estimado: p.tiempo ? parseInt(p.tiempo) : null
+      }))
+    };
     
-    Alert.alert("¡Éxito!", "Tu receta ha sido creada exitosamente.", [
-      { text: "Ok", onPress: () => navigation.goBack() }
-    ]);
+    const url = recetaAEditar ? `/recetas/${recetaAEditar.id}` : "/recetas/";
+    const method = recetaAEditar ? "PUT" : "POST";
+
+    authFetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+           const errText = await res.text();
+           throw new Error(`Status ${res.status}: ${errText}`);
+        }
+        return res.json();
+      })
+      .then(() => {
+        Alert.alert("¡Éxito!", recetaAEditar ? "Receta actualizada exitosamente." : "Tu receta ha sido creada exitosamente.", [
+          { text: "Ok", onPress: () => navigation.goBack() }
+        ]);
+      })
+      .catch((err) => {
+        Alert.alert("Error", `No se pudo ${recetaAEditar ? "actualizar" : "crear"} la receta: ` + err.message);
+      });
   };
 
   return (
@@ -83,7 +134,7 @@ export default function CrearRecetaScreen() {
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
           <Feather name="chevron-left" size={28} color={ACCENT} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Nueva Receta</Text>
+        <Text style={styles.headerTitle}>{recetaAEditar ? "Editar Receta" : "Nueva Receta"}</Text>
         <View style={{ width: 48 }} />
       </View>
 
@@ -92,6 +143,7 @@ export default function CrearRecetaScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Detalles Básicos</Text>
           <NeumorphicInput placeholder="Nombre de la receta" value={nombre} onChangeText={setNombre} />
+          <NeumorphicInput placeholder="URL de la imagen (opcional)" value={fotoUrl} onChangeText={setFotoUrl} autoCapitalize="none" />
           <NeumorphicInput placeholder="Descripción breve" value={descripcion} onChangeText={setDescripcion} multiline style={{ height: 80 }} />
           
           <View style={styles.row}>
@@ -174,7 +226,7 @@ export default function CrearRecetaScreen() {
         </View>
 
         <View style={{ paddingBottom: 40, marginTop: 10 }}>
-          <NeumorphicButton title="Publicar Receta" primary onPress={handleGuardar} />
+          <NeumorphicButton title={recetaAEditar ? "Guardar Cambios" : "Publicar Receta"} primary onPress={handleGuardar} />
         </View>
 
       </ScrollView>

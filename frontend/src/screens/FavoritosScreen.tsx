@@ -4,7 +4,7 @@ import {
   Dimensions, Image,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
-import { imagenParaReceta } from "../api/foodImages";
+import { getSourceParaReceta } from "../api/foodImages";
 
 const BG = "#F0F3F8";
 const ACCENT = "#FF6B6B";
@@ -14,12 +14,7 @@ const STAR = "#F7B731";
 const { width } = Dimensions.get("window");
 
 // Datos placeholder con fotos reales — cuando implementemos backend de favoritos, viene de API
-const PLACEHOLDER_FAVORITOS = [
-  { id: 1, nombre: "Panqué de Plátano", tiempo: 45, dificultad: "Fácil", rating: 4.8 },
-  { id: 2, nombre: "Pizza Margherita",  tiempo: 30, dificultad: "Medio", rating: 4.6 },
-  { id: 3, nombre: "Pan de Masa Madre", tiempo: 180, dificultad: "Difícil", rating: 5.0 },
-  { id: 4, nombre: "Cappuccino Cremoso", tiempo: 8,  dificultad: "Fácil",  rating: 4.9 },
-];
+const PLACEHOLDER_FAVORITOS: any[] = [];
 
 const cardW = (width - 56) / 2;
 
@@ -49,7 +44,7 @@ export default function FavoritosScreen({ navigation }: any) {
             >
               {/* Imagen real */}
               <Image
-                source={{ uri: imagenParaReceta(item.nombre) }}
+                source={getSourceParaReceta(item)}
                 style={styles.cardImg}
                 resizeMode="cover"
               />

@@ -9,6 +9,7 @@ import SubcategoriasScreen from "../screens/SubcategoriasScreen";
 import RecetasListScreen from "../screens/RecetasListScreen";
 import RecetaDetalleScreen from "../screens/RecetaDetalleScreen";
 import CrearRecetaScreen from "../screens/CrearRecetaScreen";
+import ImportarTextoScreen from "../screens/ImportarTextoScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -43,6 +44,7 @@ export default function AppNavigator() {
         <Stack.Screen name="RecetasList" component={RecetasListScreen} />
         <Stack.Screen name="RecetaDetalle" component={RecetaDetalleScreen} />
         <Stack.Screen name="CrearReceta" component={CrearRecetaScreen} options={{ headerShown: false, presentation: "modal" }} />
+        <Stack.Screen name="ImportarTexto" component={ImportarTextoScreen} options={{ headerShown: false, presentation: "modal" }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

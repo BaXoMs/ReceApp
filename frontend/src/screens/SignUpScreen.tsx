@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Switch, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Switch, KeyboardAvoidingView, Platform, ScrollView, Alert } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import NeumorphicInput from "../components/NeumorphicInput";
 import NeumorphicButton from "../components/NeumorphicButton";
@@ -15,7 +15,35 @@ export default function SignUpScreen({ navigation }: any) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [gender, setGender] = useState<"hombre" | "mujer" | null>(null);
   const [agreeTerms, setAgreeTerms] = useState(false);
-  const { login } = useAuth();
+  const { register } = useAuth();
+  
+  const handleRegister = async () => {
+    if (!fullName || !email || !password || !confirmPassword) {
+      Alert.alert("Campos requeridos", "Por favor completa todos los campos.");
+      return;
+    }
+    
+    if (password !== confirmPassword) {
+      Alert.alert("Error", "Las contraseñas no coinciden.");
+      return;
+    }
+    
+    if (!agreeTerms) {
+      Alert.alert("Términos", "Debes aceptar los términos y condiciones para continuar.");
+      return;
+    }
+    
+    try {
+      await register({
+        nombre: fullName,
+        email: email.trim(),
+        password,
+        genero: gender || undefined
+      });
+    } catch (err: any) {
+      Alert.alert("Error de registro", err.message);
+    }
+  };
 
   return (
     <KeyboardAvoidingView 
@@ -104,7 +132,7 @@ export default function SignUpScreen({ navigation }: any) {
           <NeumorphicButton 
             title="Create Account" 
             primary 
-            onPress={login} 
+            onPress={handleRegister} 
           />
         </View>
 
