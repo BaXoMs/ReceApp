@@ -7,6 +7,7 @@ import HomeScreen from "../screens/HomeScreen";
 import RecetasScreen from "../screens/RecetasScreen";
 import BuscarScreen from "../screens/BuscarScreen";
 import FavoritosScreen from "../screens/FavoritosScreen";
+import CosteoScreen from "../screens/CosteoScreen";
 import ProfileStack from "./ProfileStack";
 
 const Tab = createBottomTabNavigator();
@@ -52,6 +53,11 @@ export default function TabNavigator() {
         name="Recetas"
         component={RecetasScreen}
         options={{ tabBarIcon: ({ color, size }) => <Feather name="book-open" size={size} color={color} /> }}
+      />
+      <Tab.Screen
+        name="Costeo"
+        component={CosteoScreen}
+        options={{ tabBarIcon: ({ color, size }) => <Feather name="dollar-sign" size={size} color={color} /> }}
       />
       <Tab.Screen
         name="Favoritos"
