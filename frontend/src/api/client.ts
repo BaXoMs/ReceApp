@@ -19,6 +19,7 @@ export interface RecetaResumen {
   id: number;
   nombre: string;
   categoria_id: number;
+  autor_id: number | null;
   porciones_base: number;
   foto_url: string | null;
   tiempo_preparacion: number | null;

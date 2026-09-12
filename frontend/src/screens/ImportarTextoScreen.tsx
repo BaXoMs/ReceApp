@@ -4,15 +4,22 @@ import { Feather } from "@expo/vector-icons";
 import NeumorphicInput from "../components/NeumorphicInput";
 import NeumorphicButton from "../components/NeumorphicButton";
 import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { authFetch } from "../context/AuthContext";
 
+type RootParamList = {
+  CrearReceta: { recetaImportada?: any };
+  [key: string]: any;
+};
+
 const BG = "#F0F3F8";
+
 const ACCENT = "#FF6B6B";
 const DARK = "#2D3748";
 const MUTED = "#A0AABF";
 
 export default function ImportarTextoScreen() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NativeStackNavigationProp<RootParamList>>();
   const [texto, setTexto] = useState("");
   const [procesando, setProcesando] = useState(false);
 
